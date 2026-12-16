@@ -121,7 +121,9 @@ export class DrawingService {
       });
 
       if (resolvedFileType === DrawingFileType.IFC && dimensions) {
-        const sheets: DimensionSheetData[] = generateDimensionSheets(dimensions);
+        const rateItems = await this.prisma.rateItem.findMany();
+        const rateMap = new Map(rateItems.map(r => [r.code, r.rate]));
+        const sheets: DimensionSheetData[] = generateDimensionSheets(dimensions, rateMap);
         if (sheets.length > 0) {
           try {
             await this.prisma.dimensionSheet.createMany({

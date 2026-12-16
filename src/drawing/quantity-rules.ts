@@ -13,11 +13,15 @@ export type DimensionSheetData = {
 };
 
 /**
- * Generate dimension sheet rows from rich IFC extracted data.
- * Each row maps to one measurable building element type.
+ * Generate dimension sheet rows from rich IFC extracted data,
+ * utilizing dynamic rates from the rate library database when available.
  */
-export function generateDimensionSheets(data: IFCExtractedData): DimensionSheetData[] {
+export function generateDimensionSheets(data: IFCExtractedData, rateMap?: Map<string, number>): DimensionSheetData[] {
   const sheets: DimensionSheetData[] = [];
+
+  const getRate = (code: string, defaultRate: number) => {
+    return rateMap?.get(code) ?? defaultRate;
+  };
 
   // ── WALLS (m² of wall face area) ────────────────────────────────────────
   const wallArea = data.walls.totalArea > 0
@@ -26,13 +30,14 @@ export function generateDimensionSheets(data: IFCExtractedData): DimensionSheetD
 
   if (wallArea > 0 || data.walls.count > 0) {
     const qty = Math.round(wallArea * 100) / 100;
+    const rate = getRate('SW', 35);
     sheets.push({
       code: 'SW',
       description: `Stone/Masonry Wall (${data.walls.count} elements)`,
       unit: 'm²',
-      rate: 35,
+      rate,
       quantity: qty,
-      total: Math.round(qty * 35 * 100) / 100,
+      total: Math.round(qty * rate * 100) / 100,
       length: Math.round((data.walls.totalLength || (data.length ?? 0)) * 100) / 100,
       width: null,
       height: Math.round((data.walls.avgHeight || data.buildingHeight || data.height || 0) * 100) / 100,
@@ -46,13 +51,14 @@ export function generateDimensionSheets(data: IFCExtractedData): DimensionSheetD
 
   if (slabArea > 0 || data.slabs.count > 0) {
     const qty = Math.round(slabArea * 100) / 100;
+    const rate = getRate('SLA', 28);
     sheets.push({
       code: 'SLA',
       description: `Concrete Slab (${data.slabs.count} elements)`,
       unit: 'm²',
-      rate: 28,
+      rate,
       quantity: qty,
-      total: Math.round(qty * 28 * 100) / 100,
+      total: Math.round(qty * rate * 100) / 100,
       length: data.length,
       width: data.width,
       height: null,
@@ -66,13 +72,14 @@ export function generateDimensionSheets(data: IFCExtractedData): DimensionSheetD
 
   if (colVol > 0 || data.columns.count > 0) {
     const qty = Math.round(colVol * 100) / 100;
+    const rate = getRate('COL', 120);
     sheets.push({
       code: 'COL',
       description: `Reinforced Concrete Column (${data.columns.count} elements)`,
       unit: 'm³',
-      rate: 120,
+      rate,
       quantity: qty,
-      total: Math.round(qty * 120 * 100) / 100,
+      total: Math.round(qty * rate * 100) / 100,
       length: null,
       width: null,
       height: Math.round((data.columns.avgHeight || data.buildingHeight || data.height || 0) * 100) / 100,
@@ -86,13 +93,14 @@ export function generateDimensionSheets(data: IFCExtractedData): DimensionSheetD
 
   if (beamVol > 0 || data.beams.count > 0) {
     const qty = Math.round(beamVol * 100) / 100;
+    const rate = getRate('BMR', 95);
     sheets.push({
       code: 'BMR',
       description: `Reinforced Concrete Beam (${data.beams.count} elements)`,
       unit: 'm³',
-      rate: 95,
+      rate,
       quantity: qty,
-      total: Math.round(qty * 95 * 100) / 100,
+      total: Math.round(qty * rate * 100) / 100,
       length: Math.round((data.beams.totalLength || 0) * 100) / 100,
       width: null,
       height: null,
@@ -106,13 +114,14 @@ export function generateDimensionSheets(data: IFCExtractedData): DimensionSheetD
 
   if (roofArea > 0) {
     const qty = Math.round(roofArea * 100) / 100;
+    const rate = getRate('RT', 40);
     sheets.push({
       code: 'RT',
       description: `Roof Structure (${data.roofs.count} elements)`,
       unit: 'm²',
-      rate: 40,
+      rate,
       quantity: qty,
-      total: Math.round(qty * 40 * 100) / 100,
+      total: Math.round(qty * rate * 100) / 100,
       length: data.length,
       width: data.width,
       height: null,
@@ -125,15 +134,16 @@ export function generateDimensionSheets(data: IFCExtractedData): DimensionSheetD
     const W = data.width  ?? 8.4;
     const H = data.height ?? 3.2;
     const fallback = [
-      { code: 'SW',  description: 'Stone Wall',                    unit: 'm²', rate: 35,  qty: L * H * 2 + W * H * 2 },
-      { code: 'SLA', description: 'Concrete Slab',                 unit: 'm²', rate: 28,  qty: L * W },
-      { code: 'COL', description: 'Reinforced Concrete Column',    unit: 'm³', rate: 120, qty: 0.09 * H * 8 },
-      { code: 'BMR', description: 'Reinforced Concrete Beam',      unit: 'm³', rate: 95,  qty: 0.06 * (L + W) * 4 },
-      { code: 'RT',  description: 'Roof Structure',                unit: 'm²', rate: 40,  qty: L * W * 1.15 },
+      { code: 'SW',  description: 'Stone Wall',                    unit: 'm²', defaultRate: 35,  qty: L * H * 2 + W * H * 2 },
+      { code: 'SLA', description: 'Concrete Slab',                 unit: 'm²', defaultRate: 28,  qty: L * W },
+      { code: 'COL', description: 'Reinforced Concrete Column',    unit: 'm³', defaultRate: 120, qty: 0.09 * H * 8 },
+      { code: 'BMR', description: 'Reinforced Concrete Beam',      unit: 'm³', defaultRate: 95,  qty: 0.06 * (L + W) * 4 },
+      { code: 'RT',  description: 'Roof Structure',                unit: 'm²', defaultRate: 40,  qty: L * W * 1.15 },
     ];
     for (const f of fallback) {
       const qty = Math.round(f.qty * 100) / 100;
-      sheets.push({ code: f.code, description: f.description, unit: f.unit, rate: f.rate, quantity: qty, total: Math.round(qty * f.rate * 100) / 100, length: L, width: W, height: H });
+      const rate = getRate(f.code, f.defaultRate);
+      sheets.push({ code: f.code, description: f.description, unit: f.unit, rate, quantity: qty, total: Math.round(qty * rate * 100) / 100, length: L, width: W, height: H });
     }
   }
 
