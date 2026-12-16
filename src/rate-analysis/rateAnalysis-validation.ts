@@ -13,5 +13,3 @@ export class CreateRateAnalysisDto {
   @IsNumber() profitPercent: number;
   @IsNumber() finalUnitRate: number;
 }
-
-

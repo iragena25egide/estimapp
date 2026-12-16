@@ -63,13 +63,13 @@ export class ProjectService {
           name: dto.name,
           client: dto.client ?? null,
           location: dto.location ?? null,
-          projectType: dto.projectType ?? null,
-          contractType: dto.contractType ?? null,
+          projectType: dto.projectType ?? "General",
+          contractType: dto.contractType ?? "LUMP_SUM",
           startDate: dto.startDate ? new Date(dto.startDate) : null,
           completionDate: dto.completionDate
             ? new Date(dto.completionDate)
             : null,
-          estimatorName: dto.estimatorName ?? null,
+          estimatorName: dto.estimatorName ?? "Admin",
 
           createdBy: {
             connect: { id: userId },

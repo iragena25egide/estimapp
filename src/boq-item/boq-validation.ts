@@ -1,4 +1,3 @@
-
 import { IsString, IsNumber, IsOptional } from 'class-validator';
 
 export class CreateBoqItemDto {
@@ -14,9 +13,3 @@ export class CreateBoqItemDto {
   @IsNumber() amount: number;
   @IsOptional() @IsString() section?: string;
 }
-
-// // src/boq/dto/update-boq-item.dto.ts
-// import { PartialType } from '@nestjs/mapped-types';
-// import { CreateBoqItemDto } from './create-boq-item.dto';
-
-// export class UpdateBoqItemDto extends PartialType(CreateBoqItemDto) {}

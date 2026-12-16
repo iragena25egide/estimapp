@@ -1,4 +1,3 @@
-// src/labor/dto/create-labor.dto.ts
 import { IsString, IsNumber } from 'class-validator';
 
 export class CreateLaborDto {
@@ -10,5 +9,3 @@ export class CreateLaborDto {
   @IsNumber() laborRatePerHour: number;
   @IsNumber() totalLaborCost: number;
 }
-
-

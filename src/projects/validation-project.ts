@@ -5,13 +5,11 @@ export class CreateProjectDto {
   @IsString() name: string;
   @IsString() client: string;
   @IsOptional() @IsString() location?: string;
-  @IsString() projectType: string;
-  @IsEnum(ContractType) contractType: ContractType;
+  @IsOptional() @IsString() projectType?: string;
+  @IsOptional() @IsEnum(ContractType) contractType?: ContractType;
   @IsOptional() @IsDateString() startDate?: string;
   @IsOptional() @IsDateString() completionDate?: string;
-  @IsString() estimatorName: string;
+  @IsOptional() @IsString() estimatorName?: string;
   @IsOptional() @IsNumber() revisionNo?: number;
-  @IsString() createdById: string;
+  @IsOptional() @IsString() createdById?: string;
 }
-
-
