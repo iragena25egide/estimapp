@@ -7,10 +7,10 @@ import { AuthService } from '../auth.service';
 export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
   constructor(private readonly authService: AuthService) {
     super({
-      clientID: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      clientID: process.env.GOOGLE_CLIENT_ID || 'placeholder-client-id',
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || 'placeholder-client-secret',
       callbackURL:
-        'http://localhost:3000/api/estimaApp/auth/google/callback',
+        process.env.GOOGLE_CALLBACK_URL || 'http://localhost:5200/api/estimaApp/auth/google/callback',
       scope: ['email', 'profile'],
     });
   }
